@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الشبكة والأحاديث | شبكة أسانيد الكتب الستة</title>
+<meta name="claude:search" content="Arabic interactive explorer of the hadith transmission chains (isnad) in the six canonical books. One view is a hexagonal 3D stage where narrators descend generation by generation onto six bound volumes, with search and filters by book and generation. The other finds a hadith and draws its isnad tree with the common link narrator. Narrator cards list teachers, students and critics' statements. Dark burgundy look with a paper reading panel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../fonts/fonts.css"><link rel="icon" href="../img/icon-192.png"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#2b1520"><meta name="description" content="ابحث في أحاديث الكتب الستة، وشاهد شجرة إسناد كل حديث وشبكة رواتها.">
+<style>
+:root{color-scheme:dark;--bg:#1b0b13;--sf:#2b1520;--sf2:#3b1f2d;--ln:#573243;--ink:#f8ece7;--mut:#cbabb0;--ac:#ff8f70;--paper:#fbf4ef;--pink:#2a1019}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--sf);z-index:5}
+h1{font:700 24px/1.3 Amiri,serif;margin:0;flex:1}
+nav{display:flex;background:var(--bg);border-radius:12px;padding:3px}
+nav button{min-height:40px;padding:0 16px;border-radius:9px;color:var(--mut)}
+nav button[aria-selected=true]{background:var(--ac);color:#2a0c08;font-weight:600}
+#info{width:40px;height:40px;border-radius:50%;background:var(--sf2);flex:none;font-weight:600}
+main{flex:1;position:relative;display:flex;overflow:hidden}
+.in{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);padding:0 14px;font-size:16px}
+.in::placeholder{color:var(--mut)}
+@media(max-width:520px){h1{font-size:18px}header{padding:8px 10px;gap:8px}nav button{padding:0 12px}}
+</style>
+</head>
+<body>
+<header><h1><a href="../" style="color:inherit;text-decoration:none">شبكة أسانيد الكتب الستة</a></h1>
+<nav role="tablist"><button role="tab" id="tnet" aria-selected="true">الشبكة</button><button role="tab" id="thad" aria-selected="false">الحديث</button></nav>
+<button id="info" aria-label="عن البيانات">؟</button></header>
+<main>
+<style>
+#net{flex:1;position:relative;overflow:hidden}
+#net canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#top{position:absolute;inset:10px 12px auto;display:grid;gap:8px;pointer-events:none;max-width:560px}
+#top>*{pointer-events:auto}
+.qr{display:flex;gap:8px}.qr .in{flex:1}#tf{width:124px;min-height:46px;border-radius:12px;font-size:14px;flex:none;padding:0 8px;background:var(--sf)}
+#chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+.chip{flex:none;min-height:40px;padding:0 12px;border-radius:20px;background:#2b1520e6;border:1px solid var(--ln);display:flex;align-items:center;gap:7px;font-size:14px}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=false]{color:var(--mut);opacity:.6}.chip[aria-pressed=false] i{background:none;box-shadow:inset 0 0 0 2px var(--c)}
+#sn{position:absolute;top:52px;inset-inline:0;z-index:3}
+.sug{background:var(--sf);border:1px solid var(--ln);border-radius:12px;max-height:46vh;overflow:auto}
+.sug button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:46px;align-items:center;padding:6px 14px;text-align:start;border-bottom:1px solid var(--sf2)}
+.sug small,.mut{color:var(--mut);font-size:13px}
+.sug p{margin:0;padding:12px 14px}
+#zoom #play{width:auto;padding:0 14px;font-size:15px}
+@media(max-width:899px){#net:has(#route:not([hidden])) #zoom{bottom:106px}}
+#still{position:absolute;inset:100px 0 80px;width:100%;height:calc(100% - 180px);object-fit:contain}
+#cap{position:absolute;inset-inline:0;top:112px;text-align:center;font:700 25px/1.4 Amiri,serif;color:var(--ac);pointer-events:none}
+#hint{position:absolute;inset-inline-start:14px;bottom:126px;font-size:13px;color:var(--mut);pointer-events:none}
+#ov:focus{outline:none}#ov:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
+.bi{display:block;width:100%;height:auto;max-height:190px;object-fit:contain}
+#zoom{position:absolute;inset-inline-end:12px;bottom:72px;display:flex;flex-direction:row-reverse;gap:6px}
+#zoom button,.zb button{width:44px;height:44px;border-radius:12px;background:var(--sf2);font-size:21px}
+#route{position:absolute;inset:auto 12px 12px 12px;z-index:7;background:var(--paper);color:var(--pink);border-radius:14px;padding:10px 14px;font-size:14px;max-width:480px}
+#route div{display:flex;gap:14px;margin-top:4px}#route button{min-height:40px;color:#a32c12;font-weight:600}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);z-index:9;gap:10px;padding:20px}
+#load img{margin:auto;width:min(300px,64vw);height:auto}
+#load b{font:700 32px/1.5 Amiri,serif}
+#load span{display:block;height:6px;width:min(280px,70vw);background:var(--sf2);border-radius:3px;overflow:hidden;margin:auto}
+#load span i{display:block;height:100%;width:0;background:var(--ac)}
+@media(min-width:900px){#zoom,#hint{bottom:16px}#route{inset-inline-end:170px}}
+</style>
+<section id="net" aria-label="شبكة الرواة">
+<img id="still" src="img/hero.png" alt="الكتب الستة على قاعدة مسدسة، والرواة فوقها طبقة بعد طبقة" hidden><canvas id="gl"></canvas><canvas id="ov" tabindex="0" role="application" aria-label="مشهد ثلاثي الأبعاد للرواة. الأسهم للدوران، وزائد وناقص للتكبير، وR لإعادة المشهد، والمسافة لعرض الطبقات"></canvas><div id="cap" role="status" hidden></div><div id="hint">اسحب لتدوير المشهد</div>
+<div id="top"><div class="qr"><input class="in" id="qn" type="search" autocomplete="off" placeholder="ابحث عن راوٍ" aria-label="ابحث عن راوٍ"><select id="tf" class="in" aria-label="الطبقة"></select></div>
+<div class="sug" id="sn" hidden></div><div id="chips"></div></div>
+<div id="zoom"><button data-z="1.6" aria-label="تكبير">+</button><button data-z=".625" aria-label="تصغير">−</button><button data-z="0" aria-label="إعادة المشهد كاملًا">⤢</button><button data-z="top" id="ztop" aria-label="من الأعلى أو من الجانب">⬡</button><button id="play" aria-label="اعرض انتقال الحديث عبر الطبقات">▶ الطبقات</button></div>
+<div id="route" hidden></div>
+<div id="load"><img src="img/hero.png" alt="" width="260" height="260"><b>شبكة أسانيد الكتب الستة</b><span><i></i></span><div id="lt" class="mut">تحميل الرواة والأسانيد…</div></div>
+</section>
+<style>
+#had{flex:1;overflow:auto}
+.w{max-width:1080px;margin:auto;padding:14px 16px 110px}
+.ex{display:flex;gap:6px;overflow-x:auto;margin:10px 0 0;scrollbar-width:none}
+.res{display:grid;gap:8px;margin-top:12px}
+.res>button{text-align:start;background:var(--sf);border-radius:12px;padding:12px 14px;display:block;width:100%}
+.res>button:hover{background:var(--sf2)}
+.res q,.pl q{quotes:none;font:400 19px/1.8 Amiri,serif;display:block}
+mark{background:#ff8f7055;color:inherit;border-radius:3px}
+.bd{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mut)}
+.bd span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-inline-end:5px}
+.page{background:var(--paper);color:var(--pink);border-radius:16px;padding:18px 20px;margin-top:14px}
+.page h2{font:600 18px/1.5 "Readex Pro",sans-serif;margin:0}
+.page .t{font:400 22px/2.05 Amiri,serif;margin:8px 0 0}
+.page .is{color:#7a5a62;font-size:19px}
+.page .is a,.page .t a{color:#8f2a12;text-decoration:underline;text-decoration-color:#8f2a1255;text-underline-offset:5px;cursor:pointer}
+.page .mut{color:#7a5a62}
+.clip{max-height:310px;overflow:hidden;-webkit-mask:linear-gradient(#000 75%,#0000);mask:linear-gradient(#000 75%,#0000)}
+.lk{color:var(--ac);min-height:44px;font-weight:500}.page .lk{color:#a32c12}
+h3{font:600 20px/1.5 "Readex Pro",sans-serif;margin:26px 0 8px}
+.seg{display:flex;background:var(--sf);border-radius:12px;padding:3px;max-width:560px}
+.seg button{flex:1;min-height:44px;border-radius:9px;font-size:14px;line-height:1.3;color:var(--mut);padding:4px}
+.seg button[aria-pressed=true]{background:var(--sf2);color:var(--ink);font-weight:500}
+.seg button:disabled{opacity:.4}
+#mad{margin:12px 0;font-size:16px;max-width:70ch}#mad b{color:var(--ac)}
+.tw{position:relative;background:#23101a;border-radius:16px}
+#ts{overflow-x:auto;direction:ltr;padding:12px}
+#ts svg{display:block;margin:auto}
+#ts text{font-family:"Readex Pro",Tahoma,sans-serif;text-anchor:middle;fill:var(--ink)}
+#ts g.n{cursor:pointer}
+.zb{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;align-items:center}
+.zb .lk{padding:0 10px;margin-inline-start:auto}
+.ch{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.ch li{background:var(--sf);border-radius:12px;padding:10px 14px;font-size:15px}
+.ch li p{margin:2px 0 0}
+.ch a{cursor:pointer}.ch a:hover{color:var(--ac)}
+.wr{color:#ffc2a8;font-size:14px}
+.sv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:12px}
+.sv button{background:var(--sf);border-radius:16px;padding:10px 10px 14px;display:grid;justify-items:center;gap:2px}.sv button:hover,.ks button:hover{background:var(--sf2)}
+.sv img{width:100%;max-width:210px;height:auto}.sv b{font-size:17px}
+.cr{font-size:14px;color:var(--mut);margin-top:10px}.cr button{color:var(--ac);min-height:44px}
+.bh{display:flex;align-items:center;gap:14px}.bh img{width:130px;height:auto;flex:none}.bh h2,.st{font:700 27px/1.5 Amiri,serif;margin:0}.bh p{margin:0}
+#jf{display:flex;gap:8px;margin-top:8px;max-width:440px}#jf .in{flex:1}#jf button{border-radius:12px;min-height:46px}#je{margin:6px 0;min-height:22px}
+.ks{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.ks button{background:var(--sf);border-radius:12px;padding:12px 14px;text-align:start;display:grid;align-content:space-between;gap:4px}.ks b{font-weight:500;line-height:1.5}
+.res .hr{display:grid;grid-template-columns:66px 1fr;gap:12px;align-items:start}
+.hn{color:var(--c);font-weight:600;font-size:19px;text-align:center;overflow-wrap:anywhere;line-height:1.35;padding-top:5px}.hn small{display:block;font-weight:400;font-size:13px;color:var(--mut)}
+.nv{display:flex;justify-content:space-between;gap:8px;margin:12px 0}.nv .chip{flex:0 1 auto;min-height:44px}.chip:disabled{opacity:.35}
+#fl .chip[aria-pressed=true]{background:var(--ac);color:#2a0c08;opacity:1}#fl .chip[aria-pressed=false]{opacity:1}
+.pl{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pl button{background:var(--sf);border-radius:10px;min-height:46px;padding:6px 12px;text-align:start;font-size:14px}
+.pl button[aria-current=true]{background:var(--sf2);box-shadow:inset 0 0 0 1px var(--ac)}
+</style>
+<section id="had" hidden aria-label="البحث في الأحاديث"><div class="w">
+<input class="in" id="qh" type="search" autocomplete="off" placeholder="اكتب كلمات من الحديث، أو: البخاري 1" aria-label="ابحث عن حديث">
+<div id="hs" class="mut" role="status"></div><div class="res" id="res"></div><div id="br"></div><div class="ex" id="ex"></div><article id="hd"></article>
+</div></section>
+<style>
+#sh{background:var(--sf);display:flex;flex-direction:column;z-index:6}
+#sh .hd{display:flex;align-items:center;gap:10px;padding:10px 16px;min-height:62px;width:100%;text-align:start}
+#sh .hd b{flex:1;font-weight:600;font-size:17px;line-height:1.4}
+#sb{overflow:auto;padding:0 16px 30px;flex:1;overscroll-behavior:contain}
+.x{width:44px;height:44px;border-radius:12px;background:var(--sf2);flex:none;font-size:18px}
+.tl{display:grid;gap:2px}
+.tl button{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:7px 0;text-align:start;align-items:center;min-height:50px;width:100%}
+.bar{grid-column:1/-1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--sf2)}
+.bar i{background:var(--c)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 12px;font-size:15px}dt{color:var(--mut)}dd{margin:0}
+.act{display:flex;gap:8px;margin:12px 0}.act button{flex:1;min-height:46px;border-radius:12px;background:var(--sf2);font-weight:500;padding:4px 8px}
+.act button:first-child{background:var(--ac);color:#2a0c08}
+.bk{display:grid;gap:6px;margin:0 0 14px;font-size:14px}.bk div{display:grid;grid-template-columns:86px 1fr 46px;gap:8px;align-items:center}
+.bk .bar{grid-column:auto}
+.aq{margin:0;padding:0;list-style:none}.aq li{padding:9px 0;border-bottom:1px solid var(--sf2);font-size:15px}.aq b{color:var(--mut);font-weight:500;display:block;font-size:14px}
+@media(min-width:900px){#sh{width:380px;border-inline-start:1px solid var(--ln)}#sh .tg{display:none}}
+@media(max-width:899px){#sh{position:absolute;inset:auto 0 0;max-height:72%;border-radius:18px 18px 0 0;box-shadow:0 -8px 30px #0008}#sh:not(.open) #sb{display:none}}
+dialog{background:var(--paper);color:var(--pink);border:0;border-radius:18px;max-width:640px;width:calc(100% - 32px);max-height:84%;padding:20px 22px}
+dialog::backdrop{background:#0009}dialog h2{margin:0 0 6px;font-size:20px}dialog p,dialog li{margin:6px 0;font-size:15px}dialog ul{padding-inline-start:20px}dialog a{color:#a32c12}
+dialog button{background:var(--pink);color:var(--paper);min-height:46px;border-radius:12px;padding:0 24px;margin-top:8px;position:sticky;bottom:0}
+</style>
+<aside id="sh"><div class="hd"><b id="st" tabindex="-1">أكثر الرواة رواية</b><button class="x tg" id="tg" aria-label="فتح القائمة وإغلاقها">▲</button><button class="x" id="cx" aria-label="إغلاق البطاقة" hidden>✕</button></div><div id="sb"></div></aside>
+</main>
+<dialog id="dg"><h2>عن البيانات</h2><div id="dt"></div><form method="dialog"><button>إغلاق</button></form></dialog>
+<script src="world.js"></script>
+<script src="app.js"></script>
+</body></html>

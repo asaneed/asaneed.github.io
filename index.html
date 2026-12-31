@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شبكة أسانيد الكتب الستة</title>
+<meta name="description" content="انزل مع سلسلة إسناد واحدة حتى الكتب الستة، ثم تصفّح شبكة رواتها وأحاديثها.">
+<meta property="og:title" content="شبكة أسانيد الكتب الستة"><meta property="og:description" content="كيف وصل إلينا الحديث؟ انزل مع سلسلة واحدة من راوٍ إلى راوٍ حتى الكتب الستة."><meta property="og:type" content="website"><meta property="og:locale" content="ar_SA"><meta property="og:image" content="https://asaneed.github.io/img/share.jpg"><meta property="og:url" content="https://asaneed.github.io/"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2e4e6">
+<link rel="icon" href="img/icon-192.png"><link rel="apple-touch-icon" href="img/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* نهار عند المنبع، وليل عند الكتب: الصفحة تنزل مع السلسلة */
+:root{--day:#f2e4e6;--night:#1b0b13;--wine:#4a1026;--ink:#2a0a17;--mut:#6d3f4e;--gold:#f0c987;--rose:#ff8f70;--paper:#fbf4ef}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--day);color:var(--ink);font:400 17px/1.8 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px;border-radius:6px}
+[hidden]{display:none!important}
+a{color:inherit}
+#bg,#gl,#still{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;pointer-events:none}
+#gl{opacity:0;transition:opacity .8s}#gl.on{opacity:1}
+#still{inset:0 auto auto 27vw;width:auto;transform:translateX(-50%);opacity:0}@media(max-aspect-ratio:4/5){#still{left:13vw;height:70vh}}.nogl #still{opacity:.9}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;gap:6px;padding:12px calc(clamp(20px,7vw,110px) - 14px);color:var(--ink);transition:color .4s,opacity .3s}.end header{opacity:0;visibility:hidden}
+header a{min-height:44px;display:flex;align-items:center;padding:0 14px;text-decoration:none;font-weight:500;border-radius:10px}
+header a:hover{background:#0000000f}.dark header{color:var(--paper)}.dark header a:hover{background:#ffffff1a}
+main{position:relative;z-index:2}
+section{min-height:100vh;min-height:100svh;padding:90px clamp(20px,7vw,110px);display:grid;align-content:center;justify-items:start}
+section>*{max-width:min(33rem,66vw)}
+h1{font:700 clamp(40px,8.2vw,104px)/1.18 "Reem Kufi","Readex Pro",sans-serif;margin:0 0 18px;color:var(--wine);max-width:none}
+h2{font:700 clamp(32px,4.7vw,62px)/1.35 Amiri,serif;margin:0 0 8px;color:var(--wine)}
+p{margin:0 0 14px}.lead{font-size:clamp(17px,1.7vw,21px)}
+.hq{font:700 clamp(38px,6.6vw,88px)/1.65 Amiri,serif;margin:0;color:var(--wine)}
+.by{font:400 clamp(20px,2.2vw,28px)/1.8 Amiri,serif;color:var(--mut);margin:0}
+.when{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 26px;border-radius:14px;text-decoration:none;font-weight:600;border:0;font-size:17px;font-family:inherit;cursor:pointer}
+.btn.a{background:var(--wine);color:#fff}.btn.a:hover{background:#661a38}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:10px}
+.night{color:var(--paper)}.night h2{color:#fff}.night .when{color:#dbbcc3}.night .btn.a{background:var(--gold);color:#2a0a17}.night .btn.a:hover{background:#ffdca0}
+.low{align-content:end;padding-bottom:clamp(70px,12vh,120px)}
+#bk a{position:fixed;z-index:3;transform:translate(-50%,0);left:0;top:0;font-weight:600;font-size:15px;text-decoration:none;color:#fff;background:#1b0b13cc;padding:7px 12px;border-radius:9px;opacity:0;visibility:hidden;transition:opacity .3s;white-space:nowrap}
+#bk.on a{opacity:1;visibility:visible}#bk a:hover{background:var(--gold);color:#2a0a17}
+#doors{min-height:auto;padding-top:64vh;padding-bottom:70px}
+#doors>*{max-width:52rem;width:100%}
+form{display:flex;gap:8px;margin:18px 0 8px;max-width:36rem}
+input{flex:1;min-height:58px;border-radius:14px;border:2px solid var(--gold);background:var(--paper);color:var(--ink);padding:0 18px;font:400 18px "Readex Pro",Tahoma,sans-serif}
+input::placeholder{color:#7a5a62}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0;margin-top:28px;border-top:1px solid #ffffff30}
+.two a{display:block;text-decoration:none;padding:20px 0;border-bottom:1px solid #ffffff30}
+.two b{display:block;font:700 29px/1.5 Amiri,serif;color:var(--gold)}.two a:hover b{text-decoration:underline;text-underline-offset:8px}
+.two span{color:#dbbcc3;display:block;max-width:32ch}
+footer{position:relative;z-index:2;background:var(--paper);color:var(--ink);padding:56px clamp(20px,7vw,110px) 40px}
+footer h2{font-size:28px}footer>*{max-width:68ch}footer li{margin-bottom:8px}footer ul{padding-inline-start:20px}footer a{color:#8f2a12}
+.warn{font-weight:500;font-size:18px}
+@media(min-aspect-ratio:4/5){#doors{min-height:100vh;padding-top:110px}#doors>*{max-width:min(35rem,47vw)}.night.low>*{max-width:min(31rem,44vw)}}
+@media(max-width:700px){section>*{max-width:62vw}.night.low>*,#doors>*{max-width:none}h1{max-width:66vw;font-size:clamp(34px,10.4vw,46px)}.hq{font-size:clamp(34px,10.5vw,46px)}.low{padding-bottom:40px}#bk a{font-size:13px;padding:5px 8px}header{padding:8px 6px}form{flex-wrap:wrap}form .btn{width:100%}}
+</style>
+</head>
+<body>
+<img id="still" src="img/chain.png" alt="" aria-hidden="true"><canvas id="gl" aria-hidden="true"></canvas>
+<header><a href="app/#hadith">الأحاديث</a><a href="app/#net">الشبكة</a></header>
+<main>
+<section data-k="0"><h1>شبكة أسانيد<br>الكتب الستة</h1><p class="lead">كيف وصل إلينا الحديث؟ انزل مع سلسلة واحدة، من راوٍ إلى راوٍ، حتى تبلغ الكتب الستة.</p><div class="row"><a class="btn a" href="#s1">اتبع السلسلة</a></div></section>
+<section data-k="1" id="s1"><p class="by">قال رسول الله ﷺ</p><p class="hq">إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ</p></section>
+<section data-k="2"><h2>عمر بن الخطاب</h2><p class="lead">رضي الله عنه. سمعه من النبي ﷺ، وحدّث به على المنبر.</p><p class="when">توفي سنة ٢٣ هـ</p></section>
+<section data-k="3"><h2>علقمة بن وقاص الليثي</h2><p class="lead">سمع عمر يحدّث به على المنبر، فحمله عنه.</p><p class="when">من أهل المدينة</p></section>
+<section data-k="4"><h2>محمد بن إبراهيم التيمي</h2><p class="lead">سمعه من علقمة. ولا يرويه عنه في الكتب الستة إلا رجل واحد.</p><p class="when">توفي سنة ١١٩ هـ</p></section>
+<section data-k="5"><h2>يحيى بن سعيد الأنصاري</h2><p class="lead">إلى هنا طريق واحد. وعند يحيى تلتقي طرق الحديث كلها في الكتب الستة، ثم تتفرق عنه. يسمّي المحدّثون هذا الموضع مدار الإسناد.</p><p class="when">توفي سنة ١٤٣ هـ</p></section>
+<section data-k="6" class="night low"><h2>عشرة أخذوه عن يحيى</h2><p class="lead">منهم مالك بن أنس وسفيان الثوري والليث بن سعد. ومن كل واحد منهم امتدت السلسلة إلى من بعده.</p></section>
+<section data-k="7" class="night low" id="six"><h2>ستة وعشرون إسنادًا، وستة كتب</h2><p class="lead">أخرجه أصحاب الكتب الستة جميعًا. اضغط كتابًا لتتصفح أحاديثه.</p><div class="row"><a class="btn a" href="app/#h-0">افتح شجرة هذا الحديث</a></div></section>
+<section data-k="8" class="night low"><h2>وهذا حديث واحد</h2><p class="lead">في الشبكة ٤٥٬٩٨٥ إسنادًا، يمر بها ٦٬٦٤٣ راويًا. كل نقطة هنا راوٍ، ومكانه من الارتفاع طبقته.</p></section>
+<section data-k="9" class="night" id="doors"><h2>ابحث عن حديث تعرفه</h2>
+<form id="f" role="search"><input id="q" type="search" autocomplete="off" aria-label="كلمات من الحديث" placeholder="كلمات من الحديث، أو: البخاري 1"><button class="btn a">ابحث</button></form>
+<div class="two"><a href="app/#net"><b>ادخل الشبكة</b><span>دوّر المشهد بإصبعك، وابحث عن راوٍ لترى شيوخه وتلاميذه.</span></a><a href="app/#hadith"><b>تصفّح الكتب</b><span>الأبواب والأحاديث بأرقامها، ولكل حديث شجرة إسناده.</span></a></div></section>
+</main>
+<div id="bk"></div>
+<footer><h2>قبل أن تعتمد عليه</h2><p class="warn">هذه نسخة تجريبية لم يراجعها طالب علم بعد. لا تحكم بها على حديث ولا على راوٍ.</p>
+<ul><li>الأسانيد والتراجم من قاعدة <a href="https://huggingface.co/datasets/emadjumaah/hadith-kg">الجامع</a> لعماد جمعة، برخصة <a href="https://creativecommons.org/licenses/by/4.0/deed.ar">CC BY 4.0</a>، بعد اختيار الكتب الستة وإضافة علامات التنبيه والأرقام.</li><li>أرقام الأحاديث والنصوص المكمّلة من <a href="https://github.com/fawazahmed0/hadith-api">hadith-api</a> بمطابقة آلية، وبعضها تقديري وعليه علامة.</li><li>المدار وعدد الطرق محسوبان من الكتب الستة وحدها.</li></ul></footer>
+<script src="journey.js"></script>
+</body></html>

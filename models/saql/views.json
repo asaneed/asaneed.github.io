@@ -1,0 +1,179 @@
+{
+ "hero": {
+  "size": [
+   720,
+   540
+  ],
+  "distance": 1.05,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ]
+ },
+ "book-1": {
+  "size": [
+   360,
+   270
+  ],
+  "distance": 0.72,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ],
+  "colors": {
+   "book_cover": "#C06A10",
+   "book_back": "#C06A10",
+   "book_spine": "#C06A10"
+  }
+ },
+ "book-2": {
+  "size": [
+   360,
+   270
+  ],
+  "distance": 0.72,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ],
+  "colors": {
+   "book_cover": "#15699F",
+   "book_back": "#15699F",
+   "book_spine": "#15699F"
+  }
+ },
+ "book-3": {
+  "size": [
+   360,
+   270
+  ],
+  "distance": 0.72,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ],
+  "colors": {
+   "book_cover": "#2C7F3E",
+   "book_back": "#2C7F3E",
+   "book_spine": "#2C7F3E"
+  }
+ },
+ "book-4": {
+  "size": [
+   360,
+   270
+  ],
+  "distance": 0.72,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ],
+  "colors": {
+   "book_cover": "#B52C50",
+   "book_back": "#B52C50",
+   "book_spine": "#B52C50"
+  }
+ },
+ "book-5": {
+  "size": [
+   360,
+   270
+  ],
+  "distance": 0.72,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ],
+  "colors": {
+   "book_cover": "#5B3DB5",
+   "book_back": "#5B3DB5",
+   "book_spine": "#5B3DB5"
+  }
+ },
+ "book-6": {
+  "size": [
+   360,
+   270
+  ],
+  "distance": 0.72,
+  "yaw": 0.55,
+  "pitch": 0.62,
+  "omit": [
+   "base",
+   "plinth",
+   "inlay",
+   "ring1",
+   "ring2",
+   "ring3",
+   "ring4",
+   "bead",
+   "beadlo",
+   "link"
+  ],
+  "colors": {
+   "book_cover": "#B5A637",
+   "book_back": "#B5A637",
+   "book_spine": "#B5A637"
+  }
+ }
+}
