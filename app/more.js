@@ -1,7 +1,7 @@
 'use strict';
 /* ───── المراجعة، والإبلاغ، والبطاقات، وحديث اليوم، والقصص، والخريطة، ومقارنة الألفاظ ───── */
 const REPORT_TO=''; // رقم واتساب البلاغات بالصيغة الدولية بلا علامة +، مثل 9665XXXXXXXX. فارغًا: يختار الزائر المرسل إليه.
-const SITE='https://asaneed.github.io/app/';let RV={by:{},c:{},t:{}};get('reviewed.json').then(x=>RV=x).catch(()=>{});
+const SITE=location.origin+location.pathname, HOST=location.host;let RV={by:{},c:{},t:{}};get('reviewed.json').then(x=>RV=x).catch(()=>{});
 const vow=async h=>{const t=(await get(`t/${h/600|0}.json`))[h%600];return{t,m:(t[1]>=0?t[0].slice(t[1],t[2]):t[0]).replace(/\s+([،.؛:؟])/g,'$1').trim()}};
 const sig=k=>C[k][0]+':'+C[k].slice(2).join('.');
 const clean=h=>(byH[h]||[]).find(k=>!(C[k][1]&254)&&R[comp(C[k])][3]);
@@ -31,7 +31,7 @@ async function drawCard(cv,h,light,withChain){const{m}=await vow(h);await Promis
   let y=210+fs*.9;c.fillStyle=ink;c.font=`700 ${fs}px Amiri`;for(const l of ls){c.fillText(l,WW-P,y);y+=fs*1.72}
   y+=18;c.font='600 34px "Readex Pro"';c.fillStyle=gold;c.fillText(hname(h),WW-P,y);y+=78;
   if(ch.length){c.font='400 26px "Readex Pro"';c.fillStyle=mut;c.fillText('سنده',WW-P,y);y+=50;const x=WW-P-16,y0=y-9;c.strokeStyle='#c8923f';c.lineWidth=5;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0+(ch.length-1)*62);c.stroke();ch.forEach((n,i)=>{const yy=y0+i*62;c.fillStyle='#c8923f';c.beginPath();c.arc(x,yy,15,0,7);c.fill();c.fillStyle='#6b1a35';c.beginPath();c.arc(x,yy,9,0,7);c.fill();c.fillStyle=ink;c.font=i||H[h][3]>1?'400 30px "Readex Pro"':'700 36px Amiri';c.fillText(n,x-40,yy+11)});y+=ch.length*62+10}
-  c.font='400 25px "Readex Pro"';c.fillStyle=mut;if(H[h][0]>1)c.fillText('راجع حكم المحدّثين عليه قبل الاستدلال به.',WW-P,Ht-128);c.fillText('السند مستخرج آليًّا، والموقع قيد المراجعة العلمية.',WW-P,Ht-88);c.textAlign='left';c.direction='ltr';c.font='500 28px "Readex Pro"';c.fillStyle=gold;c.fillText('asaneed.github.io',P,120);return true}
+  c.font='400 25px "Readex Pro"';c.fillStyle=mut;if(H[h][0]>1)c.fillText('راجع حكم المحدّثين عليه قبل الاستدلال به.',WW-P,Ht-128);c.fillText('السند مستخرج آليًّا، والموقع قيد المراجعة العلمية.',WW-P,Ht-88);c.textAlign='left';c.direction='ltr';c.font='500 28px "Readex Pro"';c.fillStyle=gold;c.fillText(HOST,P,120);return true}
 async function shareCard(h){let li=0,wc=1;modal(`<h2>بطاقة مشاركة</h2><canvas id="cv" role="img" aria-label="بطاقة ${esc(hname(h))}"></canvas><p id="cm2" class="mut" role="status"></p><div class="rw"><button class="go" id="cs">شارك الصورة</button><button class="chip" id="cl2">خلفية فاتحة</button><button class="chip" id="cc2">من غير السند</button></div>`);
   if(clean(h)==null){$('cc2').hidden=true;wc=0}
   const r=async()=>{let ok;try{ok=await drawCard($('cv'),h,li,wc)}catch(e){$('cm2').textContent='تعذّر تحميل نص الحديث. أغلق النافذة وأعد المحاولة.';$('cs').disabled=true;return}$('cs').disabled=!ok;$('cv').hidden=!ok;$('cm2').textContent=ok?'':'نص هذا الحديث أطول من أن تتسع له بطاقة واحدة. شارك رابط الصفحة بدلًا منها.'};
