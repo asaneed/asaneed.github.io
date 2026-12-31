@@ -5,11 +5,12 @@ const dg=s=>esc(s).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const norm=s=>s.replace(/[\u064b-\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0621-\u064a0-9 ]/g,' ');
 const west=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const BOOKS=[['صحيح البخاري','البخاري','#ffb347'],['صحيح مسلم','مسلم','#57c7ff'],['سنن أبي داود','أبو داود','#8be28b'],['جامع الترمذي','الترمذي','#ff6f91'],['سنن النسائي','النسائي','#b79bff'],['سنن ابن ماجه','ابن ماجه','#f2ee9d']];
+const ABOUT=['للإمام محمد بن إسماعيل البخاري (ت ٢٥٦ هـ). اشترط فيه الصحة، ورتّبه على أبواب الفقه وغيرها.','للإمام مسلم بن الحجاج النيسابوري (ت ٢٦١ هـ). اشترط فيه الصحة، ويجمع طرق الحديث في موضع واحد.','للإمام أبي داود السجستاني (ت ٢٧٥ هـ). جمع فيه أحاديث الأحكام، وفيه الصحيح وما دونه.','للإمام محمد بن عيسى الترمذي (ت ٢٧٩ هـ). يذكر درجة كثير من الأحاديث، وأقوال الفقهاء.','للإمام أحمد بن شعيب النسائي (ت ٣٠٣ هـ). وهو السنن الصغرى، المعروف بالمجتبى.','للإمام محمد بن يزيد ابن ماجه القزويني (ت ٢٧٣ هـ). فيه الصحيح والحسن والضعيف.'];
 const NEUT='#f3d9d2';
 const TAB=['','الصحابة','كبار التابعين','الوسطى من التابعين','تلي الوسطى من التابعين','صغار التابعين','عاصروا صغار التابعين','كبار أتباع التابعين','الوسطى من أتباع التابعين','صغار أتباع التابعين','كبار الآخذين عن تبع الأتباع','أوساط الآخذين عن تبع الأتباع','صغار الآخذين عن تبع الأتباع'];
 const FL=[[8,'راوٍ في السلسلة لم نجد اسمه في نص الحديث'],[16,'راوٍ مكرر في السلسلة'],[32,'التواريخ المسجلة تُبعد لقاء راويين فيها'],[64,'ترتيب طبقات الرواة غير معتاد'],[128,'السلسلة لا تبدأ بمؤلف الكتاب']];
 const NT=[[1,'معلّق'],[2,'لا تنتهي السلسلة إلى صحابي مسمّى (إرسال أو نحوه)'],[4,'فيه راوٍ مبهم أو موضع انقطاع']];
-let R,L,C,H,SC,S,ORD=[[],[],[],[],[],[]],POS=[],SEC=[],byH=[],byG=[],adj,on=[1,1,1,1,1,1],tabF=0,sel=-1,route=null,cur=-1,scope=1,rFilter=-1;
+let WHO,R,L,C,H,SC,S,ORD=[[],[],[],[],[],[]],POS=[],SEC=[],byH=[],byG=[],adj,on=[1,1,1,1,1,1],tabF=0,sel=-1,route=null,cur=-1,scope=1,rFilter=-1;
 const cache={};
 async function get(p,cb){
   if(cache[p])return cache[p];
@@ -36,10 +37,10 @@ function domBook(a,off){let m=0,k=-1,t=0,n=0;for(let b=0;b<6;b++)if(on[b]){const
 function initGL(scene){place();try{G3=World(gc,scene)}catch(e){G3=null;gc.hidden=true;$('zoom').hidden=true;$('play').hidden=$('hint').hidden=true;$('still').hidden=false}
   gc.addEventListener('webglcontextlost',e=>{e.preventDefault();G3=null;gc.hidden=true;$('still').hidden=false;o.clearRect(0,0,W,HH)})}
 function rebuild(){
-  const la=[],pa=[];vis=[];
-  for(const e of L){const d=domBook(e,2);if(!d.t)continue;const a=R[e[0]],b=R[e[1]];if(tabF&&a[1]!==tabF&&b[1]!==tabF)continue;
+  const la=[],pa=[];vis=[];let top=null;if(nm3==='top')top=new Set(R.map((_,i)=>i).filter(i=>i>5&&!isPH(i)&&(!tabF||R[i][1]===tabF)&&(!clF||WHO.n[i][0]===clF)).sort((a,b)=>tot(b)-tot(a)).slice(0,120));
+  for(const e of L){const d=domBook(e,2);if(!d.t)continue;const a=R[e[0]],b=R[e[1]];if(tabF&&a[1]!==tabF&&b[1]!==tabF)continue;if(top&&(!top.has(e[0])||e[1]>5&&!top.has(e[1])))continue;if(clF&&WHO.n[e[0]][0]!==clF&&WHO.n[e[1]][0]!==clF)continue;
     const c=d.mix?NC:BC[d.k],al=Math.min(.55,.07+.04*Math.sqrt(d.t)),g=tabOf(e[1]);la.push(...P3[e[0]],...c,al,d.t,g,...P3[e[1]],...c,al,d.t,g)}
-  for(let i=6;i<R.length;i++){if(isPH(i))continue;const d=domBook(R[i],6);if(!d.t||tabF&&R[i][1]!==tabF)continue;vis.push([i,d.t,d.mix?NC:BC[d.k]])}
+  for(let i=6;i<R.length;i++){if(isPH(i))continue;const d=domBook(R[i],6);if(!d.t||tabF&&R[i][1]!==tabF||clF&&WHO.n[i][0]!==clF||top&&!top.has(i))continue;vis.push([i,d.t,d.mix?NC:BC[d.k]])}
   vis.sort((a,b)=>b[1]-a[1]);for(const[i,t,c]of vis)pa.push(...P3[i],rad(t),...c,R[i][1]);
   if(G3){G3.lines(la);G3.nodes(pa)}hotUp();draw()}
 let hotL=new Map(),hk='';
@@ -49,8 +50,8 @@ function hotUp(){ // الراوي المختار، أو طرق الحديث، أ
   if(sel>=0){for(const[p,n]of adj[sel].t.slice(0,160)){tube(P3[p],P3[sel],.0015+.0007*Math.log2(n+1),rgb('#ff8f70'),0);hotL.set(p,3)}for(const[p,n]of adj[sel].s.slice(0,240)){tube(P3[sel],P3[p],.0015+.0007*Math.log2(n+1),rgb('#ffe0d4'),0);hotL.set(p,3)}hotL.set(sel,99)}
   const h=[];for(const i of hotL.keys())if(i>5&&!isPH(i))h.push(...P3[i],i===sel?Math.max(.026,rad(tot(i))*1.25):Math.max(.0105,rad(tot(i))),...rgb(i===sel?'#ff8f70':'#fff0ea'),route?R[i][1]:0);
   if(G3){G3.hot(h);G3.tubes(tu)}}
-function size(){const r=$('net').getBoundingClientRect();if(!r.width)return;W=r.width;HH=r.height;D=Math.min(2,devicePixelRatio||1);oc.width=W*D;oc.height=HH*D;if(G3)G3.size(W,HH,loop?D*q3:D);draw()}
-function cam(){const m=innerWidth<900,a=W/HH,top=(route?100:104)/HH,bot=(m?route?152:120:20)/HH,fr=1-top-bot,d=Math.max(.55+2.6*1.3/(.97*a),.9+2.6*1.08/fr,2.6*1.46/fr);
+let TP=104;function size(){TP=$('top').offsetHeight+12;const r=$('net').getBoundingClientRect();if(!r.width)return;W=r.width;HH=r.height;D=Math.min(2,devicePixelRatio||1);oc.width=W*D;oc.height=HH*D;if(G3)G3.size(W,HH,loop?D*q3:D);draw()}
+function cam(){const m=innerWidth<900,a=W/HH,top=(TP+14)/HH,bot=(m?route?152:120:20)/HH,fr=1-top-bot,d=Math.max(.55+2.6*1.3/(.97*a),.9+2.6*1.08/fr,2.6*1.46/fr);
   const dist=d/V.z;return{yaw:V.yaw,pitch:V.pitch,dist,tgt:[V.tx,V.ty,V.tz],oy:bot-top,g:V.g,dim:sel>=0||route?1:0,size:Math.max(.3,Math.min(1.7,Math.pow(dist/4.4,.8))),th:V.z<1.4?5:V.z<2.6?4:V.z<5?2:1}}
 let moving=0;function draw(){if(!raf)raf=requestAnimationFrame(paint)}
 const wid=new Map();
@@ -58,13 +59,13 @@ function paint(now){raf=0;if(!R||!W||!P3)return;const act=sel>=0||route;
   o.setTransform(D,0,0,D,0,0);o.clearRect(0,0,W,HH);if(!G3)return;
   const s=cam();G3.set(s);G3.draw(BOOKS.map((b,i)=>{const e=calm?1:Math.max(0,Math.min(1,V.in*1.9-i*.14)),k=1-(1-e)**3,a=(-90+60*i)*Math.PI/180;return{x:1.13*Math.cos(a)*(1+(1-k)*.5),y:.069+(1-k)*.5,z:1.13*Math.sin(a)*(1+(1-k)*.5),turn:Math.PI/2-a+(1-k)*1.6,k:1.05*Math.max(.001,k),color:LEA[i],fade:on[i]?0:.72}}));
   o.direction='rtl';o.textAlign='center';o.textBaseline='middle';o.lineJoin='round';
-  const boxes=[],pj=p=>G3.project(...p),lab=(t,x,y,f,c,force)=>{const k=f+t;let w=wid.get(k);o.font=f;if(!w){w=o.measureText(t).width+8;if(document.fonts?.status==='loaded')wid.set(k,w)}const b=[x-w/2,y-10,x+w/2,y+10];if(!force&&(b[0]<2||b[2]>W-2||b[1]<104||b[3]>HH||boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])))return false;boxes.push(b);o.lineWidth=5;o.strokeStyle='#1b0b13e6';o.strokeText(t,x,y);o.fillStyle=c;o.fillText(t,x,y);return true};
-  const U='"Readex Pro",sans-serif',ap=pj(APEX);if(ap&&ap[1]>60&&ap[1]<HH&&ap[0]>40&&ap[0]<W-40)lab('رسول الله ﷺ',ap[0],Math.max(118,ap[1]-8),'700 '+(W<600?20:25)+'px Amiri,serif','#fff',true);
-  for(let b=0;b<6;b++){const p=pj([P3[b][0]*1.0,V.pitch>1.2?.15:.0,P3[b][2]*1.0]);if(p&&V.in>.6&&p[1]>90&&p[0]>-20&&p[0]<W+20){o.globalAlpha=p[2]<-.25&&V.pitch<1?.5:1;lab(BOOKS[b][1],Math.max(36,Math.min(W-36,p[0])),p[1]+(V.pitch>1.2?0:Math.min(60,30*V.z*Math.min(1,W/700)+16)),'600 15px '+U,on[b]?BOOKS[b][2]:'#a58b92',true);o.globalAlpha=1}}
+  const boxes=[],pj=p=>G3.project(...p),lab=(t,x,y,f,c,force)=>{const k=f+t;let w=wid.get(k);o.font=f;if(!w){w=o.measureText(t).width+8;if(document.fonts?.status==='loaded')wid.set(k,w)}const b=[x-w/2,y-10,x+w/2,y+10];if(!force&&(b[0]<2||b[2]>W-2||b[1]<TP||b[3]>HH||boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])))return false;boxes.push(b);o.lineWidth=5;o.strokeStyle='#1b0b13e6';o.strokeText(t,x,y);o.fillStyle=c;o.fillText(t,x,y);return true};
+  const U='"Readex Pro",sans-serif',ap=pj(APEX);if(ap&&ap[1]>TP-40&&ap[1]<HH&&ap[0]>40&&ap[0]<W-40)lab('رسول الله ﷺ',ap[0],Math.max(TP+14,ap[1]-8),'700 '+(W<600?20:25)+'px Amiri,serif','#fff',true);
+  for(let b=0;b<6;b++){const p=pj([P3[b][0]*1.0,V.pitch>1.2?.15:.0,P3[b][2]*1.0]);if(p&&V.in>.6&&p[1]>TP-10&&p[0]>-20&&p[0]<W+20){o.globalAlpha=p[2]<-.25&&V.pitch<1?.5:1;lab(BOOKS[b][1],Math.max(36,Math.min(W-36,p[0])),p[1]+(V.pitch>1.2?0:Math.min(60,30*V.z*Math.min(1,W/700)+16)),'600 15px '+U,on[b]?BOOKS[b][2]:'#a58b92',true);o.globalAlpha=1}}
   if(!act&&V.pitch<1.05&&V.z<1.9)for(const[t,y,r]of TIER){let bx=null;for(let k=0;k<12;k++){const a=k*Math.PI/6,p=pj([r*Math.cos(a),y,r*Math.sin(a)]);if(p&&(!bx||p[0]>bx[0]))bx=p}if(bx&&V.g>1&&W>=600)lab(t,bx[0]+o.measureText(t).width/2+26,bx[1],'500 13px '+U,'#e9b7a6')}
   if(act){const l=[...hotL.keys()].filter(i=>i>5&&!isPH(i)&&(!route||V.g>=R[i][1]-.2)).sort((a,b)=>hotL.get(b)-hotL.get(a)||tot(b)-tot(a));let n=0;for(const i of l){const p=pj(P3[i]);if(p&&lab(nm(i),p[0],p[1]-(i===sel?20:14),(i===sel?'600 15px ':'400 12.5px ')+U,'#fff',i===sel)&&++n>(route?60:12*Math.max(1,V.z)))break}}
   else if(V.g>12.5){const max=Math.min(70,Math.round((W<600?7:15)*Math.pow(V.z,1.2)));let n=0,c=0;for(const[i,t]of vis){if(++c>(V.z<1.5?400:4000))break;const p=pj(P3[i]);if(!p||p[2]<-.12*1||p[0]<0||p[0]>W||p[1]>HH)continue;if(lab(nm(i),p[0],p[1]-13,(W<600?12:13)+'px '+U,'#fbeae4')&&++n>=max)break}}
-  if(playing){const t=Math.max(1,Math.min(12,Math.ceil(V.g)));$('cap').textContent=V.g>12.3?'أصحاب الكتب الستة':TAB[t]}}
+  if(playing&&!route?.path){const t=Math.max(1,Math.min(12,Math.ceil(V.g)));$('cap').textContent=V.g>12.3?'أصحاب الكتب الستة':TAB[t]}}
 function clampV(){V.z=Math.max(.7,Math.min(9,V.z));V.pitch=Math.max(.04,Math.min(1.52,V.pitch));for(const k of['tx','tz'])V[k]=Math.max(-1.3,Math.min(1.3,V[k]));V.ty=Math.max(0,Math.min(1.5,V.ty))}
 // حلقة واحدة للحركة: القصور الذاتي، والدوران الهادئ، والانتقالات. تتوقف عند السكون.
 let fly=null,vy=0,vp=0,spin=0,loop=0,last=0,playing=0,intro=0;V.in=0;
@@ -100,7 +101,7 @@ function tap(x,y){if(!G3)return;G3.set(cam());let best=-1,bs=1e9;for(let b=0;b<6
 const bar=(v,m)=>`<span class="bar">${v.map((x,b)=>on[b]&&x?`<i style="--c:${BOOKS[b][2]};width:${x/m*100}%"></i>`:'').join('')}</span>`;
 function openSheet(v){$('sh').classList.toggle('open',v);$('tg').textContent=v?'▼':'▲'}
 function topList(){
-  $('st').textContent='أكثر الرواة رواية';$('cx').hidden=true;$('tg').hidden=false;const l=vis.slice(0,60),m=l[0]?.[1]||1;
+  $('st').textContent='أرقام من الشبكة';$('cx').hidden=true;$('tg').hidden=false;const l=vis.slice(0,60),m=l[0]?.[1]||1;
   $('sb').innerHTML=`<p class="mut" style="margin:0 0 6px">${nf(vis.length)} راويًا في ${nf(C.reduce((s,c)=>s+on[H[c[0]][0]],0))} إسناد. الرقم عدد الأسانيد التي يمر بها الراوي.</p><div class="tl">`+l.map(([i,t])=>`<button data-r="${i}"><span>${esc(nm(i))}</span><span class="mut">${nf(t)}</span>${bar(bc(i),m)}</button>`).join('')+'</div>'}
 async function card(i){
   sel=i;$('st').textContent=i<6?BOOKS[i][0]:nm(i);$('cx').hidden=false;$('tg').hidden=true;$('sh').hidden=false;openSheet(true);$('sb').scrollTop=0;hotUp();draw();
@@ -118,7 +119,7 @@ $('sb').onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.da
   if(d.r)go('r-'+d.r);else if(d.bk){$('qh').value='';rFilter=-1;go('b-'+d.bk)}else if(d.hr){rFilter=+d.hr;$('qh').value='';go('hadith');search()}else if(d.fly){near(+d.fly);if(innerWidth<900)openSheet(false),$('tg').hidden=false}
   else if(d.net){view='net';go('r-'+d.net,true)}else if('more'in d){const st=t.previousElementSibling,h=st.previousElementSibling.textContent.startsWith('شيوخه');st.innerHTML=adj[sel][h?'t':'s'].map(x=>`<button data-r="${x[0]}"><span>${esc(nm(x[0]))}</span><span class="mut">${nf(x[1])}</span></button>`).join('');t.remove()}};
 $('tg').onclick=()=>openSheet(!$('sh').classList.contains('open'));
-$('cx').onclick=()=>{sel=-1;if(view==='net')go('net');else if(cur>=0)go('h-'+cur);else{$('sh').hidden=true}};
+$('cx').onclick=()=>{sel=-1;if(view==='net')go('net');else{$('sh').hidden=true;if(location.hash.startsWith('#r-'))history.back()}};
 
 /* ───── بحث الرواة ───── */
 let keys;const strip2=s=>norm(s).replace(/ +/g,' ').trim();
@@ -161,9 +162,9 @@ const numL=h=>H[h][2]?H[h][2].map(yr).join('–'):'—';
 const FLT=[['الكل',()=>1],['مرفوع وقدسي',h=>H[h][3]<=1],['موقوف ومقطوع',h=>H[h][3]===2||H[h][3]===3],['له أكثر من طريق',h=>H[h][4]>=0&&(byG[H[h][4]]||[]).length>1],['في الصحيحين',h=>both.has(h)]];
 let flt=0,secLim=40;const back={};
 function browse(h){$('hd').hidden=true;$('br').hidden=false;$('res').innerHTML='';$('hs').textContent='';const m=h.match(/^([bs])-(\d+)$/);
-  if(!m){$('br').innerHTML=`<div class="sv">${BOOKS.map((b,i)=>`<button data-go="b-${i}"><img data-saql-view="book-${i+1}" src="img/book-${i+1}.png" width="360" height="270" alt=""><b style="color:${b[2]}">${b[0]}</b><span class="mut">الأحاديث: ${nf(ORD[i].length)}</span></button>`).join('')}</div>`;$('ex').hidden=false;$('br').insertAdjacentHTML('beforeend','<p class="mut" style="margin:16px 0 0">نسخة تجريبية لم يراجعها طالب علم بعد. لا تحكم بها على حديث ولا على راوٍ.</p>')}
+  if(!m){$('br').innerHTML=`<div class="sv">${BOOKS.map((b,i)=>`<button data-go="b-${i}"><img data-saql-view="book-${i+1}" src="img/book-${i+1}.png" width="360" height="270" alt=""><b style="color:${b[2]}">${b[0]}</b><span class="mut">الأحاديث: ${nf(ORD[i].length)}</span></button>`).join('')}</div>`;$('ex').hidden=false;$('br').insertAdjacentHTML('beforeend','<p class="mut" style="margin:16px 0 0">نسخة تجريبية لم يراجعها طالب علم بعد. <a href="#sources" style="color:var(--ac)">المصادر والمنهج</a></p>')}
   else if(m[1]==='b'){const b=+m[2],ks=S.map((_,k)=>k).filter(k=>S[k][0]===b),mx=ORD[b].reduce((a,h)=>Math.max(a,H[h][2]?H[h][2].at(-1):0),0);
-    $('br').innerHTML=`<div class="cr"><button data-go="hadith">الكتب الستة</button></div><div class="bh"><img src="img/book-${b+1}.png" width="360" height="270" alt=""><div><h2>${BOOKS[b][0]}</h2><p class="mut">الأبواب الكبرى: ${nf(ks.length)}، النصوص: ${nf(ORD[b].length)}</p></div></div>
+    $('br').innerHTML=`<div class="cr"><button data-go="hadith">الكتب الستة</button></div><div class="bh"><img src="img/book-${b+1}.png" width="360" height="270" alt=""><div><h2>${BOOKS[b][0]}</h2><p>${ABOUT[b]}</p><p class="mut">الأبواب الكبرى: ${nf(ks.length)}، النصوص: ${nf(ORD[b].length)}</p></div></div>
     <form id="jf"><input class="in" id="jn" inputmode="numeric" autocomplete="off" placeholder="انتقل إلى رقم، من ١ إلى ${yr(mx)}" aria-label="رقم الحديث"><button class="chip">انتقال</button></form><p id="je" class="wr" role="status"></p>
     <div class="ks">${ks.map(k=>`<button data-go="s-${k}" style="--c:${BOOKS[b][2]}"><b>${esc(kt(k))}</b><span class="mut">الأحاديث: ${nf(S[k].length-2)}</span></button>`).join('')}</div>`;
     $('jf').onsubmit=e=>{e.preventDefault();const n=parseInt(west($('jn').value),10),hit=n>0&&byNumber(BOOKS[b][1]+' '+n);if(hit&&hit.length>1){$('qh').value=BOOKS[b][1]+' '+n;search()}else if(hit&&hit.length)go('h-'+hit[0]);else $('je').textContent=`لا يوجد حديث بهذا الرقم. الأرقام من ١ إلى ${yr(mx)}.`}}
@@ -193,7 +194,7 @@ async function hadith(h){
   $('hd').innerHTML=cr+nav('فهرس الباب')+`<div class="page"><h2>${esc(hname(h))} ${TYP[x[3]]?`<span class="mut" style="font-weight:400;font-size:14px">${TYP[x[3]]}</span>`:''}</h2>${x[6]?'<p class="mut" style="margin:0">الرقم تقديري، استنتجناه من موضع الحديث في الكتاب.</p>':''}${x[5]?.length?`<p class="mut" style="margin:0">يشمل أيضًا: ${x[5].map(yr).join('، ')}</p>`:''}<div class="t ${n>900?'clip':''}" id="tx">${txt}</div>${n>900?'<button class="lk" id="fx">عرض النص كاملًا</button>':''}</div>
   ${P[2].length?`<h3>شجرة الإسناد</h3><div class="seg">${[['هذا الموضع',0],['عن الصحابي نفسه',1],['كل الطرق',2]].map(([l,k])=>`<button data-s="${k}" ${P[k].length?'':'disabled'}>${l}<br>${nf(P[k].length)}</button>`).join('')}</div><p id="mad"></p>
   <div class="tw"><div class="zb"><button data-t="1.25" aria-label="تكبير الشجرة">+</button><button data-t=".8" aria-label="تصغير الشجرة">−</button><button data-t="0" aria-label="ملاءمة الشجرة للشاشة">⤢</button><button class="lk" id="tonet" style="width:auto;font-size:15px">شاهدها ثلاثية الأبعاد</button></div><div id="ts"></div></div>
-  <h3>الأسانيد</h3><ul class="ch" id="cl"></ul>`:x[3]===9?'<h3>شجرة الإسناد</h3><p>هذا النص غير موجود في القاعدة الأصلية، فأضفناه من نسخة أخرى. لذلك لا توجد له سلسلة مسجلة ولا روابط للرواة، وأغلب هذه النصوص معلّقات.</p>':'<h3>شجرة الإسناد</h3><p>القاعدة لا تسجّل سلسلة لهذا النص، وأغلب ذلك في الموقوفات والمقطوعات. رواته في النص أعلاه قابلون للضغط.</p>'}
+  <div class="adv"><h3>الأسانيد</h3><ul class="ch" id="cl"></ul></div>`:x[3]===9?'<h3>شجرة الإسناد</h3><p>هذا النص غير موجود في القاعدة الأصلية، فأضفناه من نسخة أخرى. لذلك لا توجد له سلسلة مسجلة ولا روابط للرواة، وأغلب هذه النصوص معلّقات.</p>':'<h3>شجرة الإسناد</h3><p>القاعدة لا تسجّل سلسلة لهذا النص، وأغلب ذلك في الموقوفات والمقطوعات. رواته في النص أعلاه قابلون للضغط.</p>'}
   ${g.length>1?`<h3>مواضعه في الكتب الستة <span class="mut">${nf(g.length)}</span></h3><p class="mut">بحسب تجميع القاعدة للأحاديث المتفقة في المعنى.</p><div class="pl">${g.map(i=>`<button data-h="${i}" ${i===h?'aria-current="true"':''}>${esc(hname(i))}</button>`).join('')}</div>`:''}`+`<div style="margin-top:22px">${nav('فهرس الباب')}</div>`;
   if($('fx'))$('fx').onclick=()=>{$('tx').classList.remove('clip');$('fx').remove()};
   if(P[2].length)tree(P);$('had').scrollTop=0}
@@ -246,7 +247,7 @@ function tree(P){
   let lim=12;const cl=()=>{$('cl').innerHTML=ks.slice(0,lim).map(k=>{const c=C[k],w=FL.filter(f=>c[1]&f[0]).map(f=>f[1]),n=NT.filter(f=>c[1]&f[0]).map(f=>f[1]);return`<li><span class="bd"><span style="--c:${BOOKS[H[c[0]][0]][2]}">${esc(hname(c[0]))}</span></span><p>${c.slice(2).map(i=>isPH(i)?`<span class="mut">[${esc(nm(i))}]</span>`:`<a data-r="${i}" role="button" tabindex="0">${esc(nm(i))}</a>`).join(' ← ')}</p>${n.length?`<p class="mut">${n.join('، ')}</p>`:''}${w.length?`<p class="wr">يحتاج إلى نظر: ${w.join('، ')}</p>`:''}</li>`}).join('')+(ks.length>lim?`<li><button class="lk" id="cm">عرض بقية الأسانيد (${nf(ks.length-lim)})</button></li>`:'');if($('cm'))$('cm').onclick=()=>{lim=999;cl()}};cl()}
 function tfit(k){const c=$('ts'),s=c.firstElementChild,av=c.clientWidth-24,mid=k&&k>0?(c.scrollLeft+c.clientWidth/2)/c.scrollWidth:.5;tz=k>0?Math.max(.15,Math.min(2.5,tz*k)):k===0?Math.min(1.25,av/T.w):Math.max(innerWidth<600?.95:.85,Math.min(1.25,av/T.w));s.setAttribute('width',T.w*tz);s.setAttribute('height',T.h*tz);
   const p=T.N.get('P')||[...T.N.values()][0];c.scrollLeft=k>0?mid*c.scrollWidth-c.clientWidth/2:(p.x*tz+12)-c.clientWidth/2}
-function toNet(){const e=new Map(),nodes=new Set();for(const k of T.ks){const c=C[k],b=H[c[0]][0],p=c.slice(2).filter(i=>!isPH(i));p.forEach((i,j)=>{nodes.add(i);const s=j?p[j-1]:null;if(s!=null){const y=i+','+s,z=e.get(y)||{n:0,col:BOOKS[b][2],b};z.n++;if(z.b!==b)z.col=NEUT;e.set(y,z)}});if(p[0]!==b&&p.length){const y=p[0]+','+b;e.set(y,{n:1,col:BOOKS[b][2],b});nodes.add(b)}if(H[c[0]][3]<=1&&p.length){const y='-1,'+p[p.length-1],z=e.get(y)||{n:0,col:NEUT};z.n++;e.set(y,z)}}
+function toNet(){setMode('all');const e=new Map(),nodes=new Set();for(const k of T.ks){const c=C[k],b=H[c[0]][0],p=c.slice(2).filter(i=>!isPH(i));p.forEach((i,j)=>{nodes.add(i);const s=j?p[j-1]:null;if(s!=null){const y=i+','+s,z=e.get(y)||{n:0,col:BOOKS[b][2],b};z.n++;if(z.b!==b)z.col=NEUT;e.set(y,z)}});if(p[0]!==b&&p.length){const y=p[0]+','+b;e.set(y,{n:1,col:BOOKS[b][2],b});nodes.add(b)}if(H[c[0]][3]<=1&&p.length){const y='-1,'+p[p.length-1],z=e.get(y)||{n:0,col:NEUT};z.n++;e.set(y,z)}}
   route={edges:e,nodes};sel=-1;$('route').hidden=false;$('route').innerHTML=`طرق ${esc(hname(cur))}: ${nf(T.ks.length)} إسنادًا<div><button id="rb">العودة إلى الشجرة</button><button id="rx">إلغاء الإضاءة</button></div>`;
   $('rb').onclick=()=>go('h-'+cur);$('rx').onclick=()=>{stopPlay();route=null;hotUp();$('route').hidden=true;$('qn').focus({preventScroll:true});$('qn').blur();draw()};go('net');hotUp();flyTo(HOME);if(!calm){playing=1;V.g=0;$('cap').hidden=false;$('play').textContent='■ إيقاف';wake()}}
 $('hd').onclick=e=>{const t=e.target.closest('[data-r],[data-h],[data-s],[data-t],[data-go],#tonet');if(!t)return;const d=t.dataset;if(d.go){$('qh').value='';return go(d.go)}if(t.id==='tonet')toNet();else if(d.r!=null)card(+d.r);else if(d.h){$('qh').value='';go('h-'+d.h)}else if(d.s){scope=+d.s;tree(pick(cur))}else if(d.t)tfit(+d.t)};
@@ -254,23 +255,22 @@ $('hd').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('a[dat
 
 /* ───── التنقل ───── */
 let view='net',START=0;
-function setView(v){view=v;$('net').hidden=v!=='net';$('had').hidden=v==='net';$('tnet').setAttribute('aria-selected',v==='net');$('thad').setAttribute('aria-selected',v!=='net');if(v==='net'){$('sh').hidden=false;size()}else if(sel<0)$('sh').hidden=true}
+function setView(v){view=v;for(const[k,e]of[['net','net'],['had','had'],['pg','pg']])$(e).hidden=k!==v;if(v!=='pg')navUI(v==='net'?'net':'hadith');if(v==='net'){$('sh').hidden=false;size()}else if(sel<0)$('sh').hidden=true}
 function go(h,f){if(location.hash.slice(1)===h||f&&location.hash==='#'+h)apply();else location.hash=h}
 function apply(){const h=location.hash.slice(1),m=h.match(/^([hr])-(\d+)$/);
   if(m&&m[1]==='h'&&+m[2]<H.length){sel=-1;setView('had');if(cur!==+m[2]||!$('hd').innerHTML||$('res').innerHTML||$('hd').hidden)hadith(+m[2]);return}
   if(m&&m[1]==='r'&&+m[2]<R.length&&!isPH(+m[2])){if(view==='net')setView('net');card(+m[2]);return}
   sel=-1;const bm=h.match(/^([bs])-(\d+)$/);if(h==='hadith'||bm&&+bm[2]<(bm[1]==='b'?6:S.length)){cur=-1;setView('had');if(h==='hadith'&&rFilter>=0&&!$('qh').value)return;browse(h);return}
-  setView('net');topList();openSheet(false);hotUp();draw();wake()}
-$('tnet').onclick=()=>{if(view==='had')lastH=/^([hbs]-\d+|hadith)$/.test(location.hash.slice(1))?location.hash.slice(1):cur>=0?'h-'+cur:'hadith';go('net')};let lastH='hadith';$('thad').onclick=()=>{if(view==='had'){$('qh').value='';rFilter=-1;go('hadith')}else go(lastH)};
+  if(PG[h.split('-')[0]])return page(h);
+  setView('net');if(nm3==='path'&&!route?.path)return setMode('path');topList();openSheet(false);hotUp();draw();wake()}
 addEventListener('hashchange',()=>R&&apply());
 $('zoom').onclick=e=>{const z=e.target.dataset.z;if(z==null)return;touch();if(z==='top')flyTo(V.pitch>1.2?HOME:{...HOME,yaw:0,pitch:1.52,ty:.4});else if(+z)flyTo({z:Math.max(.7,Math.min(9,V.z*z))});else flyTo(HOME)};$('play').onclick=()=>{touch();play()};
-$('info').onclick=()=>$('dg').showModal();
-function chips(){$('chips').innerHTML=BOOKS.map((b,i)=>`<button class="chip" data-b="${i}" aria-pressed="${!!on[i]}" style="--c:${b[2]}"><i></i>${b[1]}</button>`).join('')}
+function chips(){$('chips').innerHTML=BOOKS.map((b,i)=>`<button class=\"chip\" data-b=\"${i}\" aria-pressed="${!!on[i]}" style="--c:${b[2]}"><i></i>${b[1]}</button>`).join('')}
 $('tf').innerHTML='<option value="0">كل الطبقات</option>'+TAB.slice(1).map((t,i)=>`<option value="${i+1}">${t}</option>`).join('');$('tf').onchange=e=>{tabF=+e.target.value;upd()};
-function upd(){stopPlay();route=null;$('route').hidden=true;rebuild();if(sel<0)topList()}
-$('chips').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;if(on.every(x=>x))on=on.map((_,k)=>k===i?1:0);else{on[i]^=1;if(!on.some(x=>x))on=[1,1,1,1,1,1]}const s=$('chips').scrollLeft;chips();$('chips').scrollLeft=s;upd()};
+function upd(){stopPlay();route=null;$('route').hidden=true;rebuild();if(nm3==='path')showPath();else if(sel<0)topList()}
+$('chips').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i=+b.dataset.b;setTimeout(()=>$('bf').value=on.filter(x=>x).length===1?on.indexOf(1):-1);if(on.every(x=>x))on=on.map((_,k)=>k===i?1:0);else{on[i]^=1;if(!on.some(x=>x))on=[1,1,1,1,1,1]}const s=$('chips').scrollLeft;chips();$('chips').scrollLeft=s;upd()};
 (async()=>{let got=0;const cb=n=>{got+=n;$('load').querySelector('i').style.width=Math.min(100,got/5.2e6*100)+'%'};
-  try{[R,L,C,H,SC,S]=await Promise.all(['narrators.json','links.json','chains.json','hadiths.json','scene.json','index.json'].map(p=>get(p,cb)))}catch(e){$('lt').innerHTML='تعذّر تحميل البيانات. <button class="lk" onclick="location.reload()">أعد المحاولة</button>';return}
+  try{[R,L,C,H,SC,S,WHO]=await Promise.all(['narrators.json','links.json','chains.json','hadiths.json','scene.json','index.json','who.json'].map(p=>get(p,cb)))}catch(e){$('lt').innerHTML='تعذّر تحميل البيانات. <button class="lk" onclick="location.reload()">أعد المحاولة</button>';return}
   C.forEach((c,k)=>{(byH[c[0]]||=[]).push(k);const g=H[c[0]][4];if(g>=0)(byG[g]||=[]).push(k)});
   S.forEach((s,k)=>{for(let j=2;j<s.length;j++){const h=s[j];SEC[h]=k;POS[h]=ORD[s[0]].length;ORD[s[0]].push(h)}});
   {const k0=new Set,k1=new Set;for(const c of C){const g=H[c[0]][4];if(g<0||isPH(c[c.length-1]))continue;const k=g+'|'+c[c.length-1];if(H[c[0]][0]===0)k0.add(k);if(H[c[0]][0]===1)k1.add(k)}for(const c of C){const k=H[c[0]][4]+'|'+c[c.length-1];if(k0.has(k)&&k1.has(k)&&H[c[0]][0]<2)both.add(c[0])}}
@@ -278,7 +278,5 @@ $('chips').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const i
   const F=(b,n)=>H.findIndex(h=>h[0]===b&&h[2]&&h[2][0]===n);START=F(0,1);
   $('ex').innerHTML=[['إنما الأعمال بالنيات',F(0,1)],['بني الإسلام على خمس',F(0,8)],['الدين النصيحة',F(1,55)],['لا يؤمن أحدكم حتى يحب لأخيه',F(0,13)],['من حسن إسلام المرء',F(3,2317)]].filter(x=>x[1]>=0).map(x=>`<button class="chip" data-h="${x[1]}">${x[0]}</button>`).join('');
   $('ex').onclick=e=>{const b=e.target.closest('[data-h]');if(b){$('qh').value='';rFilter=-1;go('h-'+b.dataset.h)}};
-  const sus=C.filter(c=>c[1]&248).length,nn=R.filter(r=>r[1]>0).length;
-  $('dt').innerHTML=`<p>${nf(H.length)} نصًّا و${nf(C.length)} إسنادًا و${nf(nn)} راويًا من الكتب الستة.</p><p><b>هذه نسخة أولى لم يراجعها طالب علم بعد. لا تعتمد عليها في الحكم على حديث أو راوٍ.</b></p><ul><li>المصدر: قاعدة <a href="https://huggingface.co/datasets/emadjumaah/hadith-kg">الجامع</a> لعماد جمعة، برخصة <a href="https://creativecommons.org/licenses/by/4.0/deed.ar">CC BY 4.0</a>. اقتصرنا على الكتب الستة وأضفنا العلامات والأرقام والرسوم.</li><li>أرقام الأحاديث من <a href="https://github.com/fawazahmed0/hadith-api">hadith-api</a> بمطابقة آلية للنصوص. منها ${nf(H.filter(h=>h[6]).length)} رقمًا تقديريًّا عليها علامة، و${nf(H.filter(h=>!h[2]).length)} نصًّا بلا رقم تظهر بترتيبها في القاعدة.</li><li>${nf(sus)} إسنادًا عليها علامة «يحتاج إلى نظر». العلامة تنبيه آلي وليست حكمًا.</li><li>${nf(H.filter(h=>h[3]===9).length)} نصًّا غابت عن القاعدة فأضفناها من hadith-api بلا سلاسل، وأغلبها معلّقات.</li><li>أسماء الأبواب عرّبناها من فهرس hadith-api. «في الصحيحين» تعني أن المعنى ورد فيهما عن الصحابي نفسه بحسب تجميع القاعدة، وهو حساب آلي.</li><li>حكم القاعدة على الأحاديث غير معروض، لأنه بلا مصدر مذكور.</li><li>في المشهد: الارتفاع هو الطبقة. الصحابة في الأعلى، ثم ينزل الإسناد طبقة بعد طبقة حتى الكتب على القاعدة. موضع الراوي حول المركز للتوزيع فقط ولا معنى له. لون الراوي هو الكتاب الغالب على رواياته، والفاتح لمن توزعت رواياته. عند التصغير تظهر الروابط الأقوى فقط.</li><li>المدار يُحسب من الكتب الستة وحدها، وقد يختلف إذا أضيفت كتب أخرى.</li></ul>`;
-  initGL(SC);SC=null;chips();rebuild();$('load').remove();if(calm){V.in=1;V.g=13}else{intro=1;spin=14000}apply();try{const q=sessionStorage.getItem('q');if(q&&location.hash==='#hadith'){sessionStorage.removeItem('q');$('qh').value=q;search()}}catch(e){}if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});new ResizeObserver(size).observe($('net'));document.addEventListener('visibilitychange',()=>document.hidden||wake());document.fonts?.ready.then(draw);document.fonts?.load('600 15px "Readex Pro"','ا').then(draw,()=>{});document.fonts?.load('700 20px Amiri','ا').then(draw,()=>{});
+  initGL(SC);SC=null;modeUI();chips();rebuild();$('load').remove();if(calm){V.in=1;V.g=13}else{intro=1;spin=14000}apply();try{const q=sessionStorage.getItem('q');if(q&&location.hash==='#hadith'){sessionStorage.removeItem('q');$('qh').value=q;search()}}catch(e){}if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('../sw.js').catch(()=>{});new ResizeObserver(size).observe($('net'));document.addEventListener('visibilitychange',()=>document.hidden||wake());document.fonts?.ready.then(draw);document.fonts?.load('600 15px "Readex Pro"','ا').then(draw,()=>{});document.fonts?.load('700 20px Amiri','ا').then(draw,()=>{});
 })();

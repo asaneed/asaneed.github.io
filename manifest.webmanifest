@@ -1,6 +1,6 @@
 {
- "name": "شبكة أسانيد الكتب الستة",
- "short_name": "الأسانيد",
+ "name": "أسانيد",
+ "short_name": "أسانيد",
  "lang": "ar",
  "dir": "rtl",
  "start_url": "./app/",
