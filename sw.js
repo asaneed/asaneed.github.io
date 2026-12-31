@@ -1,5 +1,5 @@
 // يحفظ ما فُتح من الموقع ليعمل مع الاتصال الضعيف. غيّر الرقم عند تحديث البيانات.
-const V='isnad-2';
+const V='isnad-3';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('isnad-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
