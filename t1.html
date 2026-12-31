@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset="utf-8"><title>t</title><pre id="o"></pre><script>
+const U='https://dorar.net/dorar_api.json?skey='+encodeURIComponent('حب الوطن')+'&callback=',L=x=>o.textContent+=x+'\n';
+function S(n,url,at={}){window[n]=d=>L(n+' OK '+String(d.ahadith?.result).length);const s=document.createElement('script');Object.assign(s,at);s.src=url;s.onload=()=>L(n+' load');s.onerror=()=>L(n+' error');document.body.append(s)}
+onload=()=>{S('plain',U+'plain');S('noref',U+'noref',{referrerPolicy:'no-referrer'});S('www',U.replace('//dorar','//www.dorar')+'www');S('jq',U+'jq&_=1');
+fetch(U+'x').then(r=>r.text()).then(t=>L('cors OK '+t.length)).catch(e=>L('cors '+e));fetch(U+'x',{mode:'no-cors'}).then(r=>L('nocors '+r.type)).catch(e=>L('nocors '+e));
+fetch('https://hadeethenc.com/api/v1/languages').then(r=>r.text()).then(t=>L('henc '+t.length)).catch(e=>L('henc '+e))}
+onmessage=e=>L('frame '+String(e.data).length)
+</script><iframe hidden srcdoc="<script>function cb(d){parent.postMessage(d.ahadith.result,'*')}</script><script src='https://dorar.net/dorar_api.json?skey=%D8%AD%D8%A8&callback=cb' onerror=&quot;parent.postMessage('!','*')&quot;></script>"></iframe>
